@@ -74,9 +74,24 @@ function beatsCheck(text: string): void {
   }
 }
 
+// Revision (pass 3, at packaging): two phrases were cut from this
+// poem in pass 2 because other entries in this same competition
+// already use them as titles — "patient as dust" and "still warm
+// where my thumb stopped". Nothing stopped a later edit from
+// drifting back toward the field's images, so this guard refuses
+// to write the entry if either borrowed phrase ever returns.
+function borrowedCheck(text: string): void {
+  for (const phrase of ["patient as dust", "still warm where my thumb stopped"]) {
+    if (text.includes(phrase)) {
+      throw new Error(`poem: borrowed phrase returned: "${phrase}"`);
+    }
+  }
+}
+
 function main(): void {
   gateCheck(ENTRY);
   beatsCheck(ENTRY);
+  borrowedCheck(ENTRY);
   const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(dir, { recursive: true });
   const file = join(dir, "entry.txt");
